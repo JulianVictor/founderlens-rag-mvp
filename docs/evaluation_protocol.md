@@ -1425,3 +1425,111 @@ refused in CI, and each access is appended to the git-ignored
 shell tools, child processes of a test and Git itself can still read the local file, and
 the questions remain in the repository and its history. The split is still a procedural
 holdout (§10).
+
+## 23. Scoring policy and annotation provenance (Commit 7.6C-1)
+
+`founderlens.evaluation.scoring` implements the three policies of §21 as one
+content-addressed policy, **`3829a2d6cd10`**. It is offline and produces no agreement
+figure.
+
+**Relation to the frozen modules.** The judge (`0a8a9b3b27c7`) still plans and labels
+every template unit, and the agreement module (`6f37129cddc2`) still pairs whatever both
+sides labelled. The scoring policy chooses which human labels the agreement module
+receives and which of the resulting pairs count. It names the rubric and agreement
+identities it was written for, and neither of those modules nor the judge refers to it. Changing the scoring policy therefore changes no frozen identity.
+
+**Eligibility** uses only the question's required facts, its answerability and the
+response status. No human or judge label can change it.
+
+| Dimension | Eligible | Exclusion reasons | Calibration | Evaluation |
+|---|---|---|---|---|
+| Completeness | At least one required fact | `no_required_facts` | 8 of 11 | 10 of 11 |
+| Relevance | Answerable, and the response is `answered` or `partially_answered` | `system_abstained`; `answered_unanswerable` | 7 of 11 | 9 of 11 |
+| All others | Every planned unit | none | all | all |
+
+Each excluded unit has one reason. An abstention on an unanswerable question counts as
+`system_abstained`. An unrecognized status is refused, not guessed.
+
+**Provenance.** `evaluation/provenance/<run_id>.json` holds one record per question and
+annotator of the run: identifiers, a classification and who stated it. It has no field
+for labels or text.
+
+| Classification | Meaning |
+|---|---|
+| `assisted` | AI suggested labels, evidence spans or rationales, or judge output was seen, even if a human reviewed or later confirmed the result |
+| `unassisted` | No AI suggestion or judge output was seen, but an existing annotation of the question was or may have been |
+| `blind` | No AI suggestion, judge output or existing annotation of the question was seen, the reviewer's own earlier assisted work included |
+| `unknown` | Not recorded, contradictory or uncertain |
+
+- A missing or contradictory record gives `unknown`. An edited or foreign manifest is
+  refused.
+- `blind` already means independent, so there is no separate independence field.
+- An override applies to one judgment, reference fact or association and needs a coded
+  reason. It can lower independence but never raise it; an attempt to raise it gives
+  `unknown`.
+- A revision by the same reviewer keeps the classification of the question. A blind
+  reviewer who revises a label after seeing other work needs a `saw_other_review` (or
+  `ai_assistance_on_unit`) override for it.
+
+The current manifest (`c7ed2676bd4b`) records `ann-owner` as `assisted` on `dev-001`,
+`dev-017`, `dev-019` and `dev-023`. Its ID changes whenever a record is added, so every
+report must name it.
+
+**Reference selection (`blind-reference-selection-v1`).** The headline comparison with
+the judge uses at most one human label per unit:
+
+1. The candidates are the reviewers with a current `blind` entry on the unit.
+   Adjudications are never candidates, because an adjudicator has seen the other labels.
+2. A single candidate is selected.
+3. Of several, the first named in the policy's `reviewer_order` is selected. If none is
+   named, the unit has no reference, **whether or not the blind labels agree**.
+
+The choice uses names and provenance only. A blind label is selected whether it agrees
+or disagrees with an assisted label or with the judge. `unassisted` labels do not
+qualify.
+
+The order is empty now. It is part of the policy, so setting it changes the policy ID.
+Commit it before anyone inspects competing blind labels or judge output; code cannot
+check that timing.
+
+Selection happens **before** pairing. The frozen agreement module drops a unit whose
+reviewers disagree. Applied to the whole ledger, it would keep a blind label only where
+it matches the assisted one. `scoring.reference_views` therefore builds in-memory ledgers
+by group and passes each to the unchanged module. The stored ledger is not rewritten.
+Assisted, unassisted, unknown and unselected blind labels are compared with the judge
+separately and disclosed under their own names.
+
+**Human–human agreement.** Both reviewers must be `blind`. Any other combination is
+disclosed under its own name, such as `assisted_versus_blind`, and never enters the
+headline.
+
+**Reference facts behind deterministic values.** The checker and the judge plan are
+unchanged: a settled value still gets no judge job. `scoring.account` lists each settled
+value under what it rests on. It is `independent` only if selected blind entries for both
+the reference fact and the association settle it by themselves. The three pilot values
+are listed as `assisted_provenance` and are not independent ground truth.
+
+Independent evidence can be added as new ledger entries by a blind reviewer:
+
+- **Preferred: a blind `numerical_correctness` judgment** of the value, with
+  `source_evidence` as its basis. It gives the unit an independent human reference and
+  cannot change the judge plan.
+- **A blind reference fact and association.** If they match the assisted entries, the
+  value becomes `independent` and the plan stays the same. If any compared field differs,
+  even `35,082 million` against `35.1 billion`, the ledger treats the fact as disputed. The
+  value is then no longer settled and **its judge job comes back**. Do not import a
+  differing fact without deciding on that plan change first.
+
+**Accounting.** `scoring.account` reports each partition and dimension separately:
+
+- `planned = eligible + excluded`
+- `eligible = missing + labelled but not scored + scored`
+
+Excluded units stay listed by ID and reason, and every current label is counted by
+provenance. A scored unit is eligible and its selected reference is valid and
+substantive. It describes the human side only; an agreement figure also needs the judge's
+label. With the pilot alone, **no unit is scored**: 41 of the 42 pilot judgments are
+eligible but assisted, and `dev-023` relevance is excluded.
+
+**Limits.** Provenance is stated by people. Code cannot verify it, or tell whether two
+pseudonyms are one person.

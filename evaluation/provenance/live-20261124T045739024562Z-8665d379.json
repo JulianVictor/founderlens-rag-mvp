@@ -1,0 +1,33 @@
+{
+  "allocation_manifest_id": "d3b06dedd4f0",
+  "overrides": [],
+  "provenance_manifest_id": "c7ed2676bd4b",
+  "provenance_schema_version": 1,
+  "records": [
+    {
+      "annotator_id": "ann-owner",
+      "basis": "owner_statement",
+      "classification": "assisted",
+      "question_id": "dev-001"
+    },
+    {
+      "annotator_id": "ann-owner",
+      "basis": "owner_statement",
+      "classification": "assisted",
+      "question_id": "dev-017"
+    },
+    {
+      "annotator_id": "ann-owner",
+      "basis": "owner_statement",
+      "classification": "assisted",
+      "question_id": "dev-019"
+    },
+    {
+      "annotator_id": "ann-owner",
+      "basis": "owner_statement",
+      "classification": "assisted",
+      "question_id": "dev-023"
+    }
+  ],
+  "source_run_id": "live-20261124T045739024562Z-8665d379"
+}

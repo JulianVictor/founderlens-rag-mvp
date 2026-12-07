@@ -1983,6 +1983,19 @@ roles. `annotation.create_worksheet`/`import_worksheet` and `judge.plan_jobs`/
 `run_judge`/`replay` require it and fail closed; `preflight` reports legacy
 worksheets and ledger conflicts read-only.
 
+## Scoring policy and provenance (Stage 6, Commit 7.6C-1)
+
+`founderlens.evaluation.scoring` (protocol §23; policy `3829a2d6cd10`) sits after the
+judge and agreement modules and decides which of their units count.
+`exclusion_reason` takes a `VerifiedQuestion` and a dimension, never a label.
+`reference_views` selects at most one blind reviewer per unit and builds in-memory
+ledgers by provenance group. `human_judge_selection` and `human_human_selection` sort
+`agreement.Pair`s into headline, disclosed and excluded groups. `account` reports every
+planned unit per partition, and what each deterministically settled value rests on.
+`founderlens.evaluation.provenance` verifies the committed
+`evaluation/provenance/<run_id>.json` manifest and classifies how each label was
+produced. Neither the judge nor the agreement module imports these two.
+
 ## LLM-as-a-judge pipeline (Stage 6, Commit 7.5)
 
 `founderlens.evaluation.judge` (protocol §19; judge configuration `0a8a9b3b27c7`)

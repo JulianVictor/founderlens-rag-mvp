@@ -8,7 +8,14 @@ pilot and before any judge run.
 This is documentation only. It changes no rubric, schema, judge prompt or
 configuration (`0a8a9b3b27c7`), agreement configuration (`6f37129cddc2`),
 allocation (`d3b06dedd4f0`), worksheet, ledger entry or generation record. No
-code enforces sections 2 and 3.
+code enforces section 2.
+
+**Update (Commit 7.6C-1).** Section 3 is now implemented by
+`founderlens.evaluation.scoring` (policy `3829a2d6cd10`, protocol §23), and section 5
+is recorded in `evaluation/provenance/<run_id>.json`. A blind reviewer's label on a pilot
+question can be the independent reference; the assisted label stays a disclosed
+comparison. Elsewhere in this document,
+statements that no code implements S1–S3 describe the 7.6B commit.
 
 ## How to read this document
 
@@ -142,10 +149,10 @@ needs a short written rationale naming the deciding evidence or rule. A reviewer
 checks this before import; the importer does not. Rationales stay private and
 are never sent to the judge. None of the 48 pilot entries has one yet.
 
-## 3. Prospective scoring policy (S): not implemented in code
+## 3. Prospective scoring policy (S)
 
-These IDs let a report name the policy it used. They are document labels, not
-content-addressed code identities. A change to a policy gets a new version.
+These names let a report say which rule it used. The content-addressed identity is
+the scoring policy ID in protocol §23. A change to a policy gets a new version.
 
 **S1. `completeness-inclusion-v1` (D1).** Completeness scores include only
 questions with at least one required fact: 8 calibration and 10 evaluation
@@ -336,7 +343,8 @@ Order: `dev-020`, `dev-024`, `dev-002`, `dev-005`, `dev-009`, `dev-010`,
 4. Run `annotation validate`, then `annotation import`, each with `--run <run_id>
    --worksheet <path>`.
 5. Run `annotation status` and `partition preflight`, each with `--run <run_id>`.
-6. Add the question's provenance to section 5, including any assistance.
+6. Record the question's provenance, including any assistance, in the provenance
+   manifest (protocol §23). Until then its labels count as `unknown` and are not scored.
 
 A judge run is a separate, paid step that needs explicit authorization.
 
@@ -386,3 +394,10 @@ While that change was being tested on 2026-12-07, a misconfigured local CI rehea
 Git write a copy of the held-out file into a temporary clone outside the repository. No
 command displayed or parsed the copy, and the clone was deleted. A corrected rehearsal
 ran without the file or its content.
+
+Two more accesses by the AI assistant followed on 2026-12-07. A Git Bash `stat` command
+during the gate review updated the file's last-access time. During Commit 7.6C-1, a
+repository-wide `git grep -l` for a reviewer pseudonym searched every tracked file,
+including this one, at 10:09 UTC. It printed only the name of one matching test file. No
+held-out content was displayed or used. The last-access time therefore no longer shows
+the 2026-11-27 read.

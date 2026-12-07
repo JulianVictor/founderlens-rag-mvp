@@ -387,6 +387,11 @@ Commits:
 - Held-out-safe gates (gate policy v1, protocol §22): routine validation, tests
   and CI no longer open the held-out file. *(implemented; no dataset, rubric,
   judge, agreement or allocation change)*
+- Commit 7.6C-1: scoring policy `3829a2d6cd10` and annotation provenance manifest
+  (protocol §23): label-free eligibility, blind reference selection,
+  reference-fact provenance and per-partition accounting. *(implemented; offline; no
+  agreement figures)*
+- Commit 7.6C-2: agreement reports and CLI under the scoring policy. *(planned)*
 - Commits 7.6–7.8: authorized calibration and evaluation runs, reporting,
   regression procedures. *(planned; paid steps need explicit authorization)*
 
