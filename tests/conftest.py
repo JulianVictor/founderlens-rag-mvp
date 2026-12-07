@@ -11,8 +11,23 @@ from typing import Any
 import pymupdf
 import pytest
 
+from tests import heldout_guard
+
+heldout_guard.install()  # before any test module is imported; no opt-out
+
 DOC_A = "aaa-2024-q1"
 DOC_B = "bbb-2024-q1"
+
+
+def pytest_sessionfinish(session: pytest.Session) -> None:
+    """Fail the run if any test tried to read the held-out file, even if it hid the error."""
+    if heldout_guard.GUARD.violations:
+        session.exitstatus = pytest.ExitCode.TESTS_FAILED
+
+
+def pytest_terminal_summary(terminalreporter: pytest.TerminalReporter) -> None:
+    if count := len(heldout_guard.GUARD.violations):
+        terminalreporter.write_line(f"HELD-OUT GUARD: {count} blocked access attempt(s)", red=True)
 
 
 def make_pdf_bytes(pages: int = 2, *, password: str | None = None) -> bytes:

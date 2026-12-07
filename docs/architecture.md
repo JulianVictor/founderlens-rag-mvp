@@ -2065,7 +2065,8 @@ questions in five categories, reviewed by the project owner and frozen at
 dataset v1.0.0, with fact-level page evidence. Their
 hashes are recorded in `evaluation/dataset.json`, and
 `founderlens.evaluation.validate` checks structure, distribution, evidence
-references and file integrity.
+references and file integrity of the development split. The held-out split is
+opened only with separate authorization (protocol §22).
 
 **Planned (Stage 6):** a hybrid harness, specified in
 [`evaluation_protocol.md`](evaluation_protocol.md):

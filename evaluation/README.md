@@ -22,7 +22,8 @@ v1.0.0. The protocol is in
 
 The files are LF-only (enforced by `.gitattributes`), so the hashes are
 identical on every platform. `python -m founderlens.evaluation.validate` fails
-if either file changes without its hash being updated.
+if the development file changes without its hash being updated. It does not open
+the held-out file; CI checks that file's committed Git object ID instead.
 
 ## Distribution
 
@@ -152,8 +153,8 @@ Dataset v1.0.0 is the **frozen benchmark** for all later stages.
 - The held-out split is a **procedural holdout**. Its labels are public, so it
   is not a cryptographically isolated or independently administered test set.
 - Future Claude Code sessions must not read `questions.test.jsonl` content for
-  development or optimization. Running the validator, which prints only counts
-  and identifiers, is allowed.
+  development or optimization. The validator does not open that file by default;
+  opening it needs separate authorization (protocol §22).
 - Any modification must be explicit: bump `dataset_version`, update hashes,
   add a changelog entry and explain it here. Do not silently change questions
   after benchmarking.

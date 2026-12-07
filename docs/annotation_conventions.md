@@ -377,3 +377,12 @@ out two checks, because they open the held-out file:
 
 They are omitted, not passed. All other gates apply. The exception covers this commit
 only, and `CLAUDE.md` is unchanged. CI still runs both checks if the commit is pushed.
+
+**Follow-up.** The table and the exception above describe the gates as they were at
+the 7.6B commit. Gate policy v1 (protocol §22) later made the routine validator, the
+test suite and CI held-out-safe, so no further exception is needed.
+
+While that change was being tested on 2026-12-07, a misconfigured local CI rehearsal made
+Git write a copy of the held-out file into a temporary clone outside the repository. No
+command displayed or parsed the copy, and the clone was deleted. A corrected rehearsal
+ran without the file or its content.

@@ -384,6 +384,9 @@ Commits:
   v1 (`docs/annotation_conventions.md`, protocol §21), and disclosure that the
   four-question calibration pilot was AI-assisted and human-reviewed.
   *(documentation only; human reviews pending)*
+- Held-out-safe gates (gate policy v1, protocol §22): routine validation, tests
+  and CI no longer open the held-out file. *(implemented; no dataset, rubric,
+  judge, agreement or allocation change)*
 - Commits 7.6–7.8: authorized calibration and evaluation runs, reporting,
   regression procedures. *(planned; paid steps need explicit authorization)*
 

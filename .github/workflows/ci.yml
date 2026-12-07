@@ -21,8 +21,24 @@ jobs:
     # No secrets are referenced: Stage 1 needs no OpenAI credentials or
     # runtime models, and CI never downloads the financial documents.
     steps:
-      - name: Check out repository
+      # The held-out questions are never checked out, so no later step can read
+      # them. A sparse checkout also makes the action fetch file contents on
+      # demand, so this file's content is not requested. See CLAUDE.md.
+      - name: Check out repository (without the held-out questions)
         uses: actions/checkout@v5
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/evaluation/questions.test.jsonl
+
+      # Compares the committed Git object ID only; does not read the content.
+      - name: Held-out file is absent and unchanged
+        env:
+          FROZEN_BLOB: 253477e6fc99d3896695f7a18b371196e3e6a983
+        run: |
+          test ! -e evaluation/questions.test.jsonl
+          test "$(git rev-parse HEAD:evaluation/questions.test.jsonl)" = "$FROZEN_BLOB"
 
       - name: Set up Python 3.12
         uses: actions/setup-python@v6
@@ -65,7 +81,8 @@ jobs:
       - name: pytest with coverage
         run: python -m pytest -q --cov=founderlens --cov-report=term-missing
 
-      # Structural validation of the committed evaluation dataset against the
-      # committed manifest. Needs no PDFs. Corpus PDF validation is local-only.
-      - name: Evaluation dataset validation
+      # Structural validation of the committed development split against the
+      # committed manifest; the held-out split is not opened. Needs no PDFs.
+      # Corpus PDF validation is local-only.
+      - name: Evaluation dataset validation (development split)
         run: python -m founderlens.evaluation.validate

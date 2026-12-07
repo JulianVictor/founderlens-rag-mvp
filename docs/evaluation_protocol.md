@@ -1391,3 +1391,37 @@ or score exists.
 whole held-out file; their recorded output shows only counts. For this
 documentation-only commit, the project owner authorized omitting the two checks that
 open it. The conventions document, section 11, records the access and the exception.
+
+## 22. Held-out-safe gates (gate policy v1)
+
+Until this change, `founderlens.evaluation.validate`, one test and CI each opened the
+held-out file to check its structure. §10 allowed that. Routine gates no longer do it.
+This narrows routine access only; the dataset, the rubric and all frozen identities are
+unchanged.
+
+| Where | Safeguard |
+|---|---|
+| Validator | Opens the development split only. For the held-out split it checks that `dataset.json` records a hash. |
+| Tests | `tests/conftest.py` installs a guard with no opt-out (`tests/heldout_guard.py`). Opening or copying the real file raises an error before it is read, and the run fails even if a test hides the error. Held-out rules are tested on synthetic data. |
+| CI | The held-out file is left out of the checkout. A step confirms that it is absent and that its committed Git object ID is the frozen one, which does not read the content. |
+
+**Not checked routinely any more:** the held-out file's structure, its SHA-256 and
+duplicates between the two splits. They were last checked on 2026-11-27, and the Git
+object ID shows that the committed file has not changed since it was added.
+
+**Authorized access.** The full validation remains available for the final evaluation:
+
+```powershell
+$env:FOUNDERLENS_HELD_OUT_AUTHORIZED = "1"
+python -m founderlens.evaluation.validate --held-out-reason "<why, and who approved>"
+Remove-Item Env:FOUNDERLENS_HELD_OUT_AUTHORIZED
+```
+
+It needs the project owner's explicit approval, the variable and a written reason. It is
+refused in CI, and each access is appended to the git-ignored
+`reports/held_out_access.jsonl` before the file is opened. It prints counts only.
+
+**Limits.** These are safeguards against accidental access, not access control. Editors,
+shell tools, child processes of a test and Git itself can still read the local file, and
+the questions remain in the repository and its history. The split is still a procedural
+holdout (§10).

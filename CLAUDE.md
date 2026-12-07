@@ -50,13 +50,16 @@ python -m ruff check .
 python -m ruff format --check .
 python -m mypy src tests
 python -m pytest -q
-python -m founderlens.evaluation.validate
+python -m founderlens.evaluation.validate   # development split only
 python -m founderlens.corpus.validate   # needs local PDFs; not run in CI
 ```
 
 - mypy is strict; no blanket `ignore_missing_imports`, no unjustified `Any`
   or `# type: ignore`. Any targeted ignore needs an error code and a reason.
 - No blanket lint suppressions.
+- These gates are **held-out-safe** (gate policy v1): none of them opens the real
+  held-out file. `tests/conftest.py` blocks it for every test run, the validator
+  skips it, and CI does not check it out. Never weaken or bypass these safeguards.
 
 ## Testing
 
@@ -92,9 +95,12 @@ python -m founderlens.corpus.validate   # needs local PDFs; not run in CI
 
 - Never invent metrics, scores, latencies, or benchmark results. Report only
   numbers produced by a run in this repository, with the command used.
-- **Do not read `evaluation/questions.test.jsonl` content** for development,
-  debugging or optimization. Running `python -m founderlens.evaluation.validate`,
-  which prints only counts and identifiers, is allowed.
+- **Do not open `evaluation/questions.test.jsonl`** for development, debugging,
+  optimization or routine validation, with any tool (including search and
+  `git show`).
+- `founderlens.evaluation.validate --held-out-reason` opens it. Run that only in
+  the final-evaluation stage, when the project owner explicitly authorizes that
+  run. Never set `FOUNDERLENS_HELD_OUT_AUTHORIZED` on your own initiative.
 - Tune chunking, top-k, embedding model choice and prompts on the dev split
   only. Never index evaluation files or put labels in LLM context.
 - Dataset v1.0.0 is **frozen** and **human-reviewed**: the project owner

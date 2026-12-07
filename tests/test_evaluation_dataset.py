@@ -1,7 +1,8 @@
 """Evaluation dataset parsing and structural validation.
 
-Synthetic datasets are used for negative cases. The committed dataset is only
-schema-validated here; tests never assert on held-out question content.
+Synthetic datasets cover both splits, including every held-out rule. Of the committed
+dataset, only the development split and ``dataset.json`` are read; the real held-out
+file is never opened (see ``tests/heldout_guard.py``).
 """
 
 from __future__ import annotations
@@ -98,8 +99,15 @@ def write_dataset(make_project: Callable[..., Path]) -> Writer:
     return writer
 
 
+def _validate_both(root: Path) -> ev.DatasetReport:
+    """Both splits of a synthetic dataset."""
+    return validate_dataset(
+        root / "evaluation", root / "data" / "manifest.json", include_held_out=True
+    )
+
+
 def _problems(root: Path) -> list[str]:
-    return validate_dataset(root / "evaluation", root / "data" / "manifest.json").problems
+    return _validate_both(root).problems
 
 
 def _check(rec: Record) -> list[str]:
@@ -273,7 +281,7 @@ def test_normalized_duplicate_detection_ignores_case_and_punctuation() -> None:
 
 def test_valid_synthetic_dataset_passes(write_dataset: Writer) -> None:
     root = write_dataset()
-    report = validate_dataset(root / "evaluation", root / "data" / "manifest.json")
+    report = _validate_both(root)
     assert report.problems == []
     assert sum(report.counts["dev"].values()) == 24
     assert sum(report.counts["test"].values()) == 16
@@ -335,16 +343,26 @@ def test_cli_fails_on_invalid_dataset(
     assert "Dataset INVALID" in capsys.readouterr().err
 
 
-# --- committed dataset (schema validation only) ---------------------------------------
+# --- committed dataset (development split and metadata only) --------------------------
 
 
-def test_committed_dataset_is_structurally_valid() -> None:
+def test_committed_development_split_is_structurally_valid() -> None:
     settings = load_settings()
     report = validate_dataset(settings.evaluation_dir, settings.corpus_manifest_path)
     assert report.problems == []
-    assert {split: sum(c.values()) for split, c in report.counts.items()} == {"dev": 24, "test": 16}
-    for split, expected in EXPECTED_DISTRIBUTION.items():
-        assert dict(report.counts[split]) == dict(expected)
+    assert {split: dict(c) for split, c in report.counts.items()} == {
+        "dev": dict(EXPECTED_DISTRIBUTION["dev"])
+    }
+
+
+def test_frozen_held_out_metadata_is_unchanged() -> None:
+    """The recorded identity only. The file itself is not opened or hashed."""
+    meta = json.loads((load_settings().evaluation_dir / "dataset.json").read_text(encoding="utf-8"))
+    assert meta["files"]["questions.test.jsonl"] == {
+        "split": "held-out",
+        "question_count": sum(EXPECTED_DISTRIBUTION["test"].values()),
+        "sha256": "4248f5b50f8d25421a650d881812d4c7d27dce7a3e8c32431f02cdf765ac7307",
+    }
 
 
 def test_committed_dataset_metadata_records_human_review_and_freeze() -> None:
