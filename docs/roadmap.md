@@ -10,7 +10,7 @@ only when its acceptance criteria are met and verified by the quality gates.
 | 3 | Retrieval & Vector Search | Complete (Commits 3.1–3.4, 4.1–4.3; BM25 on V2 selected for generation, top 10) |
 | 4 | Grounded RAG Generation | Complete locally (Commits 5.1–5.4, offline-verified); live model behaviour and answer quality unverified |
 | 5 | Cross-Document Reasoning & Guardrails | Complete (diagnostic acceptance; Commits 6.1–6.3; 6.4 deferred) |
-| 6 | RAG Evaluation & Benchmarking | In progress (Commits 7.1 rubric and judgment contracts, 7.2 deterministic financial checks, 7.3 annotation and calibration workflow, 7.4 agreement statistics, 7.5 judge pipeline, 7.6A frozen partitions) |
+| 6 | RAG Evaluation & Benchmarking | In progress (Commits 7.1 rubric and judgment contracts, 7.2 deterministic financial checks, 7.3 annotation and calibration workflow, 7.4 agreement statistics, 7.5 judge pipeline, 7.6A frozen partitions, 7.6B annotation conventions) |
 | 7 | Streamlit Interactive Demo | Planned |
 | 8 | Testing, Deployment & Documentation | Planned |
 
@@ -380,6 +380,10 @@ Commits:
   §20; manifest `d3b06dedd4f0`, policy `f0c429d4ecc4`; 11 + 11 questions, 2
   model-output failures excluded) enforced by worksheet creation, import, judge
   planning, execution and replay. *(implemented; offline; no labels)*
+- Commit 7.6B: annotation conventions and prospective scoring policy for Rubric
+  v1 (`docs/annotation_conventions.md`, protocol §21), and disclosure that the
+  four-question calibration pilot was AI-assisted and human-reviewed.
+  *(documentation only; human reviews pending)*
 - Commits 7.6–7.8: authorized calibration and evaluation runs, reporting,
   regression procedures. *(planned; paid steps need explicit authorization)*
 

@@ -1340,3 +1340,54 @@ planned calibration dimension can produce a bootstrap interval; calibration resu
 will be point estimates. The only missed-abstention candidate (`dev-024`) is in
 calibration, so the evaluation partition cannot measure that failure class. The
 judge uses the same model as the generator.
+
+## 21. Annotation conventions and pilot provenance (v1.4, Commit 7.6B)
+
+[`annotation_conventions.md`](annotation_conventions.md) records how reviewers apply
+Rubric v1 (`e8b840e4f4af`) and which labels count in later scores. This section
+adds to the protocol. It does not override or rewrite any earlier section, and no
+later section gains general precedence over an earlier one. The document keeps
+four things apart:
+
+- **Historical behaviour:** what the frozen rubric, protocol and code already do.
+- **Interpretive conventions:** how a reviewer chooses among existing labels.
+  They cover completeness without required facts, relevance (scoreable only for an
+  answerable question with an attempted answer), full and partial citation
+  support, reporting periods, unspecified accounting basis, dates and written
+  rationales.
+- **Prospective scoring policy:** `completeness-inclusion-v1`,
+  `relevance-inclusion-v1` and `assisted-reference-v1` say which labels count in
+  a reported score. The frozen judge jobs still run; excluded outputs are kept
+  and counted.
+- **Future versioned changes:** anything that would change code, the judge
+  prompt or a computed population. None is made here.
+
+The conventions bind reviewers only: the judge prompt does not contain them, and
+**no code implements the scoring policies**. The frozen judge contract still plans
+11 completeness and 11 relevance jobs in calibration, of which the policies would
+score 8 and 7. The agreement analysis is therefore expected to warn
+`low_primary_share` for both dimensions; the warning and its 0.8 threshold stay as
+they are. The conventions document lists these conflicts (its section 7) and the
+known protocol discrepancies (its section 8).
+
+**Pilot provenance.** The calibration pilot (`dev-023`, `dev-001`, `dev-017`,
+`dev-019`) holds 42 judgments, 3 reference facts and 3 fact associations. All
+four questions were **AI-assisted and human-reviewed**. They are not
+independently produced human ground truth. They are disclosed as a separate
+group and excluded from headline agreement with an independent reference. A
+blind second reviewer is recommended. Comparing that reviewer with the pilot
+labels measures assisted-versus-blind agreement, not independent human–human
+agreement.
+
+**Pending human reviews.** `dev-023` completeness and relevance await human
+revision. The `dev-001` E02 and E04 citation labels await semantic review. No
+stored decision was changed.
+
+The rubric, judge prompt and configuration, agreement configuration, allocation,
+ledger and generation records are unchanged. No judge run, agreement statistic
+or score exists.
+
+**Held-out access and gate exception.** Earlier structural checks opened and read the
+whole held-out file; their recorded output shows only counts. For this
+documentation-only commit, the project owner authorized omitting the two checks that
+open it. The conventions document, section 11, records the access and the exception.
