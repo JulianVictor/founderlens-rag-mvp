@@ -1996,6 +1996,12 @@ planned unit per partition, and what each deterministically settled value rests 
 `evaluation/provenance/<run_id>.json` manifest and classifies how each label was
 produced. Neither the judge nor the agreement module imports these two.
 
+`founderlens.evaluation.scoring_report` (Commit 7.6C-2, protocol §24) is the read-only
+reporting layer and CLI on top. `load_judge_run` accepts a live judge run only through
+`judge.replay`. `build_report` selects references, passes each comparison to
+`agreement.analyze_population` and adds the unit accounting and an input-derived
+`report_id`. `status` and `provenance_coverage` are the inspection views.
+
 ## LLM-as-a-judge pipeline (Stage 6, Commit 7.5)
 
 `founderlens.evaluation.judge` (protocol §19; judge configuration `0a8a9b3b27c7`)

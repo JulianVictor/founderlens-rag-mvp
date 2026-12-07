@@ -18,7 +18,7 @@ count, and never changes what is annotated, judged or paired:
 rubric and agreement identities it was written for; neither of those modules, nor the
 judge, refers back to it, so their identities do not depend on it.
 
-There is no report or CLI here. Agreement figures under this policy are later work.
+Reports and the CLI are in :mod:`founderlens.evaluation.scoring_report`.
 """
 
 from __future__ import annotations

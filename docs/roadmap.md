@@ -391,7 +391,9 @@ Commits:
   (protocol §23): label-free eligibility, blind reference selection,
   reference-fact provenance and per-partition accounting. *(implemented; offline; no
   agreement figures)*
-- Commit 7.6C-2: agreement reports and CLI under the scoring policy. *(planned)*
+- Commit 7.6C-2: agreement reports and a read-only CLI under the scoring policy
+  (protocol §24). No judge run or blind label exists yet, so every comparison is
+  reported as unavailable. *(implemented)*
 - Commits 7.6–7.8: authorized calibration and evaluation runs, reporting,
   regression procedures. *(planned; paid steps need explicit authorization)*
 

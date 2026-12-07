@@ -1533,3 +1533,90 @@ eligible but assisted, and `dev-023` relevance is excluded.
 
 **Limits.** Provenance is stated by people. Code cannot verify it, or tell whether two
 pseudonyms are one person.
+
+## 24. Agreement reports under the scoring policy (Commit 7.6C-2)
+
+`founderlens.evaluation.scoring_report` applies §23 to the stored ledger and judge
+records. It is offline, writes no file and calls no provider. The frozen judge and
+agreement modules are used unchanged.
+
+**Commands.** All three print public JSON without pseudonyms or text.
+
+| Command (`python -m founderlens.evaluation.scoring_report ...`) | Shows |
+|---|---|
+| `status --run <run_id> [--partition ...] [--records <file>]` | Unit counts and headline availability |
+| `provenance --run <run_id> [--partition ...]` | How far labels and reference facts have recorded provenance |
+| `report --run <run_id> [--partition ...] [--records <file>]` | The full report |
+
+Without `--partition`, both partitions are reported separately and never pooled.
+`--records` names the records file of one live judge run and may be given once per
+partition. The file goes through the judge's own `replay`. Mock runs, edited records, and
+summaries that do not follow from the records are refused. Judge runs are never picked
+automatically.
+
+**Counts per partition and dimension.**
+
+- `planned = eligible + excluded`, with excluded unit IDs listed by reason.
+- `eligible = missing human label + labelled but not scored + scored`. `scored_units`
+  keeps its §23 meaning: a usable blind reference exists.
+- `eligible = judge-labelled + settled without a judge + missing judge label`. Missing
+  labels are counted by cause: `no_judge_run`, `no_record`, or the recorded outcome and
+  failure, such as `not_run_budget:budget_exhausted`. A failed outcome is never a label.
+- `valid_paired_units`: eligible units with both a selected blind reference and a judge
+  label. Non-substantive labels are included here; the frozen module then leaves them out
+  of `primary_pairs`.
+
+**Comparisons.**
+
+| Comparison | Use |
+|---|---|
+| `judge_versus_independent_reference` | The only headline: the judge against the selected blind reference |
+| `judge_versus_assisted_reference` | Diagnostic only, one population per assisted reviewer |
+| `assisted_versus_blind_reviewer` | Effect of assistance, one population per reviewer pair; the assisted label comes first |
+| `independent_human_versus_human` | Human agreement between two `blind` reviewers, one population per reviewer pair |
+
+Assisted reviewers are compared one at a time. Pooled, two who differ would become a
+dispute, and the frozen module would keep only the units where they agree. Other human
+pairs are counted under `other_human_pairs`.
+
+**Availability.** A dimension's headline is `unavailable`, with a reason, when it has no
+eligible unit, no independent reference, no judge run, or no judge label on the reference
+units. Assisted labels are never substituted. Otherwise its status follows the frozen
+module's result:
+
+- `undefined`: kappa has no value.
+- `descriptive_only`: kappa has a value but no interval, for example with fewer than 10
+  questions or 20 pairs. **Do not quote it as a result.**
+- `estimated`: kappa and its interval both exist.
+
+**Warnings and exclusions.** The frozen module's warnings are copied as they are.
+Excluding units can remove a `low_primary_share` warning, so `policy_exclusions` also
+gives the pair counts, primary share and warnings from before the exclusions.
+
+**Deterministic values** are listed as `independent` or `not_independent` with the reason
+(§23). A checker result is never used as a judge label or a human reference.
+
+**Identity.** `report_id` is the digest of `identity`, which holds:
+
+- the report version and parameters;
+- the scoring policy, provenance manifest, allocation manifest and partition policy IDs;
+- the source run and digests of its records, the ledger entries and the sealed judge
+  records;
+- the frozen judge, prompt, response schema, rubric, extractor, checker and agreement IDs.
+
+It holds no time or path. `content_id` is the digest of the results. The same `report_id`
+with another `content_id` means that the code changed without a new `REPORT_VERSION`.
+`ledger_sha256` covers the parsed entries, so it differs from the SHA-256 of the file.
+
+**Unfiltered report.** `python -m founderlens.evaluation.agreement` (§18) is unchanged
+and stays the historical view of every paired unit. The scoring report names the
+`report_id` of the unfiltered report over the same inputs and its `low_primary_share`
+warnings.
+
+**Current state.** With the pilot labels and no judge run, every comparison is
+`unavailable` in both partitions. There is no agreement figure to report.
+
+**Limits.** The report uses only the judge run it is given. It cannot tell whether another
+run exists or why this one was chosen, so decide which run counts before looking at its
+labels. A ledger change that alters the judge plan makes earlier judge records fail
+replay, and they are then refused.
